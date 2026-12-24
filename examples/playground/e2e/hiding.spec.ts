@@ -8,10 +8,21 @@ test.beforeEach(async ({ page }, { project }) => {
   await page.waitForFunction(() => "ways" in window);
 });
 
-for (const group of Object.keys(WAYS) as Group[])
-  test(`nothing leaks: ${group}`, async ({ page }) => {
-    test.setTimeout(90_000);
-    for (const [name, way] of Object.entries(WAYS[group])) {
+/** So many ways in one test. Each takes two pictures, over a second on a slow machine. */
+const AT_ONCE = 12;
+const parts = (Object.keys(WAYS) as Group[]).flatMap((group) => {
+  const ways = Object.entries(WAYS[group]);
+  return Array.from({ length: Math.ceil(ways.length / AT_ONCE) }, (_, at) => ({
+    group,
+    from: at * AT_ONCE + 1,
+    ways: ways.slice(at * AT_ONCE, (at + 1) * AT_ONCE),
+  }));
+});
+
+for (const { group, from, ways } of parts)
+  test(`nothing leaks: ${group}, from ${from}`, async ({ page }) => {
+    test.setTimeout(60_000);
+    for (const [name, way] of ways) {
       const { same, a, b } = await page.evaluate(([of, which]) => window.ways.compare(of, which), [
         group,
         name,
