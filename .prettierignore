@@ -1,0 +1,13 @@
+backend/
+openapi.json
+/README.md
+pnpm-lock.yaml
+dist/
+.next/
+test-results/
+playwright-report/
+.github/workflows/backend.yml
+.github/dependabot.yml
+.pre-commit-config.yaml
+.samples/
+examples/next/next-env.d.ts

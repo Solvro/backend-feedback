@@ -1,0 +1,3 @@
+[lint.per-file-ignores]
+# Django generates migrations with mutable class attributes.
+"**/migrations/*.py" = ["RUF012"]

@@ -1,0 +1,165 @@
+/* The playground's own look: the page a widget lands on. */
+:root {
+  --page: #f6f8fd;
+  --card: #fff;
+  --ink: #152959;
+  --soft: #55638c;
+  --line: #dbe2f2;
+  --brand: #2459c9;
+  font-family: "Montserrat Variable", sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+:root.dark {
+  --page: #0b1430;
+  --card: #131f42;
+  --ink: #e8eeff;
+  --soft: #a7b4d8;
+  --line: #2a3965;
+  --brand: #9db7ff;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  line-height: 1.5;
+}
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 14px clamp(16px, 4vw, 40px);
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+}
+.top b {
+  font-size: 18px;
+}
+.top nav {
+  display: flex;
+  gap: 18px;
+  font-size: 15px;
+}
+.top nav a {
+  color: var(--soft);
+  text-decoration: none;
+}
+.top .who {
+  margin-left: auto;
+  font-size: 15px;
+}
+@media (max-width: 640px) {
+  .top nav {
+    display: none;
+  }
+}
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px clamp(16px, 4vw, 40px) 120px;
+}
+h1 {
+  font-size: clamp(24px, 4vw, 34px);
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+h2 {
+  font-size: 19px;
+  margin: 0 0 12px;
+}
+p {
+  margin: 0 0 12px;
+}
+.soft {
+  color: var(--soft);
+}
+.columns {
+  display: grid;
+  gap: 20px;
+  margin-top: 24px;
+}
+@media (min-width: 860px) {
+  .columns {
+    grid-template-columns: 1.7fr 1fr;
+  }
+}
+.card {
+  padding: 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.answers {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.answers label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.answers label:has(:checked) {
+  border-color: var(--brand);
+  background: color-mix(in srgb, var(--brand), transparent 90%);
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.press {
+  padding: 10px 18px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--card);
+  background: var(--brand);
+  border: 1px solid var(--brand);
+  border-radius: 10px;
+}
+.press.quiet {
+  color: var(--ink);
+  background: transparent;
+  border-color: var(--line);
+}
+input:not([type="radio"], [type="checkbox"]),
+select,
+textarea,
+.editor {
+  width: 100%;
+  padding: 9px 12px;
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border: 1px solid var(--soft);
+  border-radius: 8px;
+}
+.controls {
+  display: grid;
+  gap: 12px;
+}
+.controls label {
+  font-size: 14px;
+}
+.bar {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #408cff 0 62%, var(--line) 62%);
+}
+/* A value that wraps or not is seen in the picture, which breaks lines where the page does. */
+.lines p {
+  height: 50px;
+  margin: 0 0 4px;
+  white-space: nowrap;
+}

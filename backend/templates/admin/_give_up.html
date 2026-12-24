@@ -1,0 +1,10 @@
+<details>
+  <summary>Przerwij publikowanie</summary>
+  <p>{% if report.purged_at %}Zgłoszenie zostanie odrzucone, bo jego treść już usunięto.{% else %}Zgłoszenie wróci do decyzji.{% endif %} Adresy jego obrazów przestaną działać.</p>
+  {% if report.published_copy.maybe_sent %}<p><strong>Nie wiadomo, czy tekst jest na GitHubie.</strong> Jeśli tam jest, pozostanie publiczny, dopóki ktoś go tam nie usunie. GitHub mógł też zapisać swoje kopie obrazów i wysłać powiadomienia.</p>{% else %}<p>Na GitHuba nic jeszcze nie trafiło.</p>{% endif %}
+  <form method="post" class="rv-buttons">
+    {% csrf_token %}
+    {% if report.published_copy.maybe_sent %}<label class="rv-tick"><input type="checkbox" name="sure" value="yes" required> Wiem, że tekst może być publiczny</label>{% endif %}
+    <button name="decision" value="give_up" class="rv-button rv-danger">Przerwij publikowanie</button>
+  </form>
+</details>

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+{% block language %}{{ language }}{% endblock %}
+{% block title %}{{ t.title }} · Solvro Feedback{% endblock %}
+{% block nav_label %}{{ t.pages }}{% endblock %}
+{% block theme_label %}{{ t.theme }}{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex">
+  <script src="{% static 'site/receipt.js' %}" defer></script>
+{% endblock %}
+{% block nav %}
+  <form method="post" action="{% url 'receipt' %}">
+    {% if same_for_all %}<input type="hidden" name="again" value="{{ step }}">{% else %}{% include "_receipt_secret.html" with keep="" %}{% endif %}
+    <button type="submit" name="language" value="{{ other }}" lang="{{ other }}" class="button">{{ other_name }}</button>
+  </form>
+{% endblock %}
+{% block body %}
+<main class="narrow">
+{% if step == "ask" %}
+  <h1>{{ t.title }}</h1>
+  <p>{{ t.ask }}</p>
+  <form method="post" action="{% url 'receipt' %}" class="form">
+    {% if keep %}<input type="hidden" name="language" value="{{ keep }}">{% endif %}
+    <label class="field">
+      {{ t.code }}
+      <input name="secret" required autocomplete="off" autocapitalize="none" spellcheck="false">
+    </label>
+    <button type="submit" class="button primary">{{ t.show }}</button>
+  </form>
+
+{% elif step == "unknown" %}
+  <h1>{{ t.unknown_title }}</h1>
+  <p>{{ t.unknown }}</p>
+  <form method="post" action="{% url 'receipt' %}">
+    {% if keep %}<input type="hidden" name="language" value="{{ keep }}">{% endif %}
+    <button type="submit" name="again" value="ask" class="button">{{ t.enter_again }}</button>
+  </form>
+
+{% elif step == "wait" %}
+  <h1>{{ t.wait_title }}</h1>
+  <p>{{ t.wait }}</p>
+
+{% elif step == "gone" %}
+  <h1>{{ t.withdrawn_title }}</h1>
+  <p>{% if was_public %}{{ t.gone_public }}{% else %}{{ t.gone_private }}{% endif %}</p>
+  {% if was_public %}<p>{{ t.github_keeps }}</p>{% endif %}
+  <p>{{ t.backups_keep }}</p>
+
+{% elif step == "withdrawn" %}
+  <h1>{{ t.withdrawn_title }}</h1>
+  <p>{{ t.withdrawn }}</p>
+  {% if by_hand %}<p class="note warning">{{ t.by_hand }}</p>{% else %}<p class="note">{{ t.removing }}</p>{% endif %}
+  <p>{{ t.github_keeps }}</p>
+  <p>{{ t.backups_keep }}</p>
+  <form method="post" action="{% url 'receipt' %}">
+    {% include "_receipt_secret.html" %}
+    <button type="submit" class="button">{{ t.check_again }}</button>
+  </form>
+
+{% else %}
+  <h1>{{ report.number }}</h1>
+  <p class="note">{{ state }}</p>
+  {% if public_url %}<p><a href="{{ public_url }}" rel="noreferrer">{{ t.see_github }}</a></p>{% endif %}
+  {% if report.maybe_left %}<p class="note warning">{{ t.maybe_left }}</p>{% endif %}
+  <h2>{{ t.withdraw }}</h2>
+  <p>{{ t.what_goes }}</p>
+  {% if public_url %}
+  <p>{% if is_comment %}{{ t.comment_goes }}{% else %}{{ t.issue_goes }}{% endif %} {{ t.or_by_hand }}</p>
+  <p>{{ t.github_keeps }}</p>
+  {% endif %}
+  <p>{{ t.backups_keep }}</p>
+  <form method="post" action="{% url 'receipt' %}" class="form">
+    {% include "_receipt_secret.html" %}
+    <label class="tick"><input type="checkbox" name="sure" value="yes" required> {{ t.sure }}</label>
+    {% if unsure %}<span class="wrong" role="alert">{{ t.unsure }}</span>{% endif %}
+    <button type="submit" name="withdraw" value="1" class="button">{{ t.withdraw }}</button>
+  </form>
+{% endif %}
+</main>
+{% endblock %}

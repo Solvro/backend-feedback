@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@solvro/feedback": ["../../packages/feedback/src/index.ts"],
+      "@solvro/feedback/*": [
+        "../../packages/feedback/src/*.ts",
+        "../../packages/feedback/src/*.tsx"
+      ],
+      "react": ["./node_modules/@types/react"],
+      "next/navigation": ["./src/later/navigation.ts"],
+      "@/lib/session": ["../next/lib/session.ts"]
+    }
+  },
+  "include": ["src", "e2e", "service", "vite.config.ts", "playwright.config.ts"]
+}

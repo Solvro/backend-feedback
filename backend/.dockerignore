@@ -1,0 +1,17 @@
+**/__pycache__
+**/*.pyc
+.venv
+.env
+.env.*
+.ruff_cache
+.git
+db.sqlite3*
+*.sqlite3
+media
+staticfiles
+Dockerfile
+.dockerignore
+compose.yml
+*.md
+**/tests
+**/tests.py

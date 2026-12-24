@@ -1,0 +1,222 @@
+# Texts of the panel's framework (django-unfold), which has no Polish of its own.
+# After a change run: msgfmt -o django.mo django.po (or manage.py compilemessages).
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: pl\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && (n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+
+msgid "- Select an option -"
+msgstr "– wybierz –"
+
+msgid "Add new item"
+msgstr "Dodaj element"
+
+msgid "Add row"
+msgstr "Dodaj wiersz"
+
+msgid "All applications"
+msgstr "Wszystkie działy"
+
+msgid "Apply Filters"
+msgstr "Zastosuj filtry"
+
+msgid "Available shortcuts"
+msgstr "Skróty klawiszowe"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Change reason"
+msgstr "Powód zmiany"
+
+msgid "Changelist shortcuts"
+msgstr "Skróty na liście"
+
+msgid "Changes"
+msgstr "Zmiany"
+
+msgid "Choose a date from the list below to revert to a previous version of this object"
+msgstr "Wybierz datę, aby zobaczyć wcześniejszą wersję"
+
+msgid "Choose file to upload"
+msgstr "Wybierz plik"
+
+msgid "Click to cancel"
+msgstr "Kliknij, aby cofnąć"
+
+msgid "Click to download"
+msgstr "Kliknij, aby pobrać"
+
+msgid "Command tool shortcuts"
+msgstr "Skróty w wyszukiwarce"
+
+msgid "Create new record"
+msgstr "Dodaj nowy wpis"
+
+msgid "Dark"
+msgstr "Ciemny"
+
+msgid "Date"
+msgstr "Data"
+
+msgid "Date from"
+msgstr "Data od"
+
+msgid "Date to"
+msgstr "Data do"
+
+msgid "False"
+msgstr "Nie"
+
+msgid "Field"
+msgstr "Pole"
+
+msgid "From"
+msgstr "Od"
+
+msgid "General"
+msgstr "Ogólne"
+
+msgid "Global shortcuts"
+msgstr "Skróty wszędzie"
+
+msgid "Go back"
+msgstr "Wróć"
+
+msgid "Image preview"
+msgstr "Podgląd obrazu"
+
+msgid "Invalid filter has been entered."
+msgstr "Podano nieprawidłowy filtr."
+
+msgid "Light"
+msgstr "Jasny"
+
+msgid "Navigate"
+msgstr "Poruszanie się"
+
+msgid "New value"
+msgstr "Nowa wartość"
+
+msgid "Next"
+msgstr "Dalej"
+
+msgid "No data"
+msgstr "Brak danych"
+
+msgid "No results found"
+msgstr "Nic nie znaleziono"
+
+msgid "Not enough data."
+msgstr "Za mało danych."
+
+msgid "Nothing matched your search"
+msgstr "Nic nie pasuje do wyszukiwania"
+
+msgid "Old value"
+msgstr "Poprzednia wartość"
+
+msgid "Open command tool"
+msgstr "Otwórz wyszukiwarkę"
+
+msgid "Open selection"
+msgstr "Otwórz zaznaczone"
+
+msgid "Open selection in new tab"
+msgstr "Otwórz zaznaczone w nowej karcie"
+
+msgid "Open shortcuts list"
+msgstr "Pokaż skróty klawiszowe"
+
+msgid "Press the 'Change History' button below to edit the history."
+msgstr "Naciśnij „Zmień historię”, aby poprawić historię."
+
+msgid "Previous"
+msgstr "Wstecz"
+
+msgid "Raw passwords are not stored, so there is no way to see this user’s password, but you can change the password using <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">this form</a>."
+msgstr "Hasła nie są zapisywane jawnym tekstem, więc nie można go zobaczyć, ale można je zmienić <a href=\"{}\" class=\"text-primary-600 dark:text-primary-500\">w tym formularzu</a>."
+
+msgid "Recent searches"
+msgstr "Ostatnie wyszukiwania"
+
+msgid "Record picture"
+msgstr "Obraz wpisu"
+
+msgid "Reset filters"
+msgstr "Wyczyść filtry"
+
+msgid "Return to site"
+msgstr "Wróć na stronę"
+
+msgid "Run the selected action"
+msgstr "Wykonaj wybraną akcję"
+
+msgid "Search apps and models..."
+msgstr "Szukaj działu…"
+
+msgid "Select"
+msgstr "Wybierz"
+
+msgid "Select action to run"
+msgstr "Wybierz akcję"
+
+msgid "Select record"
+msgstr "Zaznacz wpis"
+
+msgid "Select value"
+msgstr "Wybierz wartość"
+
+msgid "Submit"
+msgstr "Wyślij"
+
+msgid "System"
+msgstr "Jak w systemie"
+
+msgid "This item will be deleted."
+msgstr "Ten element zostanie usunięty."
+
+msgid "This page yielded into no results."
+msgstr "Na tej stronie nic nie ma."
+
+msgid "To"
+msgstr "Do"
+
+msgid "Toggle dark/light mode"
+msgstr "Przełącz jasny i ciemny motyw"
+
+msgid "Toggle filter"
+msgstr "Pokaż lub ukryj filtry"
+
+msgid "Toggle password visibility"
+msgstr "Pokaż lub ukryj hasło"
+
+msgid "Toggle sidebar"
+msgstr "Pokaż lub ukryj menu boczne"
+
+msgid "True"
+msgstr "Tak"
+
+msgid "Type to search"
+msgstr "Wpisz, czego szukasz"
+
+msgid "Value"
+msgstr "Wartość"
+
+msgid "Welcome"
+msgstr "Dzień dobry"
+
+msgid "Welcome back to"
+msgstr "Witaj ponownie w"
+
+msgid "You have been successfully logged out from the administration"
+msgstr "Wylogowano z panelu"
+
+#, python-format
+msgid "\n            Found <span class=\"font-medium text-important\">%(counter)s</span> result in %(time)s seconds\n        "
+msgid_plural "\n            Found <span class=\"font-medium text-important\">%(counter)s</span> results in %(time)s seconds\n        "
+msgstr[0] "\n            <span class=\"font-medium text-important\">Wyniki: %(counter)s</span> (%(time)s s)\n        "
+msgstr[1] "\n            <span class=\"font-medium text-important\">Wyniki: %(counter)s</span> (%(time)s s)\n        "
+msgstr[2] "\n            <span class=\"font-medium text-important\">Wyniki: %(counter)s</span> (%(time)s s)\n        "
+msgstr[3] "\n            <span class=\"font-medium text-important\">Wyniki: %(counter)s</span> (%(time)s s)\n        "

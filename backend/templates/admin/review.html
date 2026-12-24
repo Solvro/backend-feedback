@@ -1,0 +1,292 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block title %}{{ report.number }} · Solvro Feedback{% endblock %}
+{% block extrahead %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'review/review.css' %}">
+  <script src="{% static 'review/review.js' %}" defer></script>
+{% endblock %}
+
+{# Shown inside the page's main part instead. #}
+{% block messages %}{% endblock %}
+
+{% block content %}
+<main class="rv"{% if waiting %} data-waiting{% endif %}>
+  {% include "unfold/helpers/messages.html" %}
+  {% if editable %}
+  {# Enter in a field presses the first button of its form. This one is harmless. #}
+  <button form="review" name="decision" value="save" class="rv-default" tabindex="-1" aria-hidden="true">Zapisz</button>
+  {% endif %}
+  <header class="rv-head">
+    <h1>{{ report.number }}</h1>
+    <p class="rv-facts">
+      <span class="rv-badge rv-{{ report.status }}">{{ report.get_status_display }}</span>
+      <span>{{ report.application.name }}</span>
+      <span>{{ report.get_environment_display }}{% if report.pull_request %} #{{ report.pull_request }}{% endif %}</span>
+      <time datetime="{{ report.created_at|date:'c' }}">{{ report.created_at|date:"j E Y, H:i" }}</time>
+    </p>
+  </header>
+
+  {% if needs_look %}
+  <section class="rv-box rv-alert" aria-labelledby="look">
+    <h2 id="look">Wymaga sprawdzenia</h2>
+    <p>{{ publish_job.last_error }} Otwórz
+      {% if report.published_copy.pull_request %}<a href="https://github.com/{{ report.published_copy.repo }}/pull/{{ report.published_copy.pull_request }}" target="_blank" rel="noopener">pull request #{{ report.published_copy.pull_request }}</a>{% else %}<a href="https://github.com/{{ report.published_copy.repo }}/issues?q=%22{{ report.number }}%22" target="_blank" rel="noopener">zgłoszenia w {{ report.published_copy.repo }}</a>{% endif %}
+      i poszukaj numeru <strong>{{ report.number }}</strong>.</p>
+    <form method="post" class="rv-line">
+      {% csrf_token %}
+      <label for="github_url">Jest na GitHubie. Adres:</label>
+      <input id="github_url" name="github_url" type="url" required placeholder="https://github.com/…">
+      <button name="decision" value="found" class="rv-button">Zapisz adres</button>
+    </form>
+    <form method="post" class="rv-buttons">
+      {% csrf_token %}
+      <button name="decision" value="check_again" class="rv-button">Sprawdź automatycznie jeszcze raz</button>
+      <button name="decision" value="send_again" class="rv-button rv-danger">Nie ma go tam, wyślij ponownie</button>
+    </form>
+    {% include "admin/_give_up.html" %}
+  </section>
+  {% elif waiting %}
+  <section class="rv-box rv-notice" role="status">
+    <p><strong>Wysyłamy na GitHuba.</strong>
+      {% if publish_job.last_error %}{{ publish_job.last_error }} Następna próba: {{ publish_job.run_after|date:"j E, H:i" }}.{% endif %}
+      {% if stalled %}Trwa to dłużej niż zwykle. Administrator powinien sprawdzić, czy działa proces „work”.{% endif %}
+    </p>
+    {% if publish_job.state == "queued" and publish_job.last_error %}{% include "admin/_give_up.html" %}{% endif %}
+  </section>
+  {% elif publish_job.state == "failed" and editable and publish_job.last_error %}
+  <section class="rv-box rv-alert" role="status">
+    <p><strong>Ostatnia publikacja się nie udała.</strong> {{ publish_job.last_error }}</p>
+  </section>
+  {% endif %}
+
+  {% if report.status == "withdrawn" %}
+  <section class="rv-box rv-alert" aria-labelledby="withdrawn">
+    <h2 id="withdrawn">Osoba wycofała to zgłoszenie</h2>
+    {% if withdraw_job.state == "needs_look" %}
+    <p>Nasze dane są już usunięte, ale tekst na GitHubie trzeba usunąć ręcznie. {{ withdraw_job.last_error }}</p>
+    {% include "admin/_places.html" %}
+    <p>Usuń tam tekst i historię jego zmian, a potem potwierdź to tutaj.</p>
+    <form method="post" class="rv-buttons">
+      {% csrf_token %}
+      <button name="decision" value="removed" class="rv-button rv-primary">Tekstu nie ma już na GitHubie</button>
+      <button name="decision" value="remove_again" class="rv-button">Spróbuj usunąć automatycznie</button>
+    </form>
+    {% else %}
+    <p>Nasze dane są już usunięte. Tekst z GitHuba usuniemy automatycznie. {{ withdraw_job.last_error }}</p>
+    {% endif %}
+  </section>
+  {% elif report.github_url %}
+  <section class="rv-box rv-notice">
+    <p><strong>Opublikowane na GitHubie:</strong> <a href="{{ report.github_url }}" target="_blank" rel="noopener">{{ report.github_url }}</a></p>
+    <p>Dalsze zmiany rób na GitHubie. Tutaj zostaje kopia wysłanego tekstu.</p>
+  </section>
+  {% endif %}
+
+  {% if report.maybe_left and report.status != "withdrawn" %}
+  <section class="rv-box rv-alert" aria-labelledby="left">
+    <h2 id="left">Tekst może być na GitHubie</h2>
+    <p>Publikowanie przerwano, zanim było wiadomo, czy tekst został zapisany. Jeśli tam jest, każdy może go czytać. Usuń go, zanim opublikujesz zgłoszenie jeszcze raz.</p>
+    {% include "admin/_places.html" %}
+    <form method="post">{% csrf_token %}<button name="decision" value="nothing_left" class="rv-button">Tekstu nie ma na GitHubie</button></form>
+  </section>
+  {% endif %}
+
+  {% if report.set_aside %}
+  <section class="rv-box rv-notice">
+    <p><strong>Odłożone:</strong> {{ report.get_set_aside_display|lower }}. Osoba zgłaszająca o tym nie wie. To może być zwykłe zgłoszenie.</p>
+    {% if editable %}<button form="review" name="decision" value="take_back" class="rv-button">Przenieś do pozostałych</button>{% else %}<form method="post">{% csrf_token %}<button name="decision" value="take_back" class="rv-button">Przenieś do pozostałych</button></form>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if discord_failed %}
+  <section class="rv-box rv-notice">
+    <p><strong>Wiadomość na Discordzie nie została wysłana.</strong> {{ discord_job.last_error }}</p>
+    {% if editable %}<button form="review" name="decision" value="tell_discord" class="rv-button">Wyślij ponownie</button>{% else %}<form method="post">{% csrf_token %}<button name="decision" value="tell_discord" class="rv-button">Wyślij ponownie</button></form>{% endif %}
+  </section>
+  {% endif %}
+
+  {% if report.purged_at and report.status != "withdrawn" %}
+  <section class="rv-box rv-notice">
+    <p><strong>Dane prywatne usunięto {{ report.purged_at|date:"j E Y" }}.</strong> Minął czas przechowywania ustawiony dla aplikacji.</p>
+  </section>
+  {% endif %}
+
+  <div class="rv-columns">
+  <div class="rv-main">
+    {% if report.message %}
+    <section class="rv-box" aria-labelledby="original">
+      <h2 id="original">Co napisała osoba</h2>
+      <p class="rv-text">{{ report.message }}</p>
+    </section>
+    {% endif %}
+
+    {% if editable %}
+    <form method="post" id="review" data-preview="{% url 'admin:reports_report_preview' report.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="fingerprint" value="{{ preview.fingerprint }}">
+    {% endif %}
+
+    {% if pictures %}
+    <section class="rv-box" aria-labelledby="pictures">
+      <h2 id="pictures">Obrazy</h2>
+      {% if editable %}<p class="rv-hint">Na GitHub trafią tylko zaznaczone obrazy. Każdy będzie mógł je zobaczyć.</p>{% endif %}
+      <ul class="rv-pictures">
+        {% for picture in pictures %}
+        <li>
+          <a href="{{ picture.address }}" target="_blank" rel="noopener"><img src="{{ picture.address }}" alt="Obraz {{ picture.position }}, otwórz w pełnym rozmiarze" width="{{ picture.width }}" height="{{ picture.height }}" loading="lazy"></a>
+          <p class="rv-hint">{% if picture.from_page %}Zrzut strony, zakryte miejsca: {{ picture.hidden }}.{% else %}Plik wybrany przez osobę. Nic nie zostało zakryte automatycznie{% if picture.hidden %}, osoba zakryła miejsca: {{ picture.hidden }}{% endif %}.{% endif %} Sprawdź, czy nie widać cudzych danych.</p>
+          {% if editable %}
+          <label class="rv-tick"><input type="checkbox" name="pictures" value="{{ picture.position }}"{% if picture.ticked %} checked{% endif %}> Opublikuj obraz {{ picture.position }}</label>
+          {% elif picture.published %}
+          <form method="post" class="rv-buttons">
+            {% csrf_token %}
+            <input type="hidden" name="picture" value="{{ picture.position }}">
+            <span>Opublikowany</span>
+            <button name="decision" value="withdraw_picture" class="rv-button rv-danger">Wycofaj obraz {{ picture.position }}</button>
+          </form>
+          {% else %}<p>Nieopublikowany</p>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    {% if editable %}
+    <section class="rv-box" aria-labelledby="edit">
+      <h2 id="edit">Wersja publiczna</h2>
+      <p class="rv-hint">Usuń imiona, adresy i wszystko, czego nie powinno być na GitHubie.</p>
+      <label for="kind">Rodzaj</label>
+      <select id="kind" name="kind">
+        {% for value, label in kinds %}<option value="{{ value }}"{% if value == draft.kind %} selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+      <label for="public_title">Tytuł</label>
+      <input id="public_title" name="public_title" type="text" maxlength="{{ max_title }}" value="{{ draft.title }}" autocomplete="off" aria-describedby="title-hint">
+      <p class="rv-hint" id="title-hint">Puste pole: {% if report.is_pull_request_comment %}komentarz bez nagłówka{% else %}tytułem będzie pierwszy wiersz treści{% endif %}.</p>
+      <label for="public_body">Treść</label>
+      <textarea id="public_body" name="public_body" rows="8" required aria-describedby="body-hint">
+{{ draft.text }}</textarea>
+      <p class="rv-hint" id="body-hint">Zmieniona treść może używać Markdownu.</p>
+    </section>
+    {% endif %}
+
+    {% if preview %}
+    <section class="rv-box rv-github" aria-labelledby="preview-heading">
+      <h2 id="preview-heading">{% if editable %}Dokładnie to trafi na GitHuba{% elif report.github_url %}Wysłany tekst{% else %}Tekst do wysłania{% endif %}</h2>
+      <p class="rv-hint">{% if report.is_pull_request_comment %}Komentarz w pull requeście #{{ report.pull_request }}{% else %}Nowe zgłoszenie (issue){% endif %}{% if report.application.github_repo %} w {{ report.application.github_repo }}{% endif %}{% if preview.labels %}, etykiety: {{ preview.labels|join:", " }}{% endif %}</p>
+      <p class="rv-alert" id="preview-warning" role="status"{% if not preview.warning %} hidden{% endif %}>{{ preview.warning }}</p>
+      <div id="preview" aria-live="polite">
+        <p class="rv-title" id="preview-title"{% if not preview.title %} hidden{% endif %}>{{ preview.title }}</p>
+        <div class="rv-rendered" id="preview-html">{{ preview.html|safe }}</div>
+      </div>
+      <details>
+        <summary>Pokaż jako tekst (Markdown)</summary>
+        <pre id="preview-body" tabindex="0" aria-label="Tekst w Markdownie">{{ preview.body }}</pre>
+      </details>
+    </section>
+    {% endif %}
+
+    {% if editable %}
+    <section class="rv-box" aria-labelledby="decision">
+      <h2 id="decision">Decyzja</h2>
+      {% if blocker %}<p class="rv-alert">{{ blocker }}</p>{% endif %}
+      <div class="rv-buttons">
+        <button name="decision" value="publish" class="rv-button rv-primary"{% if blocker %} disabled{% endif %}>Opublikuj na GitHubie</button>
+        {% if can.accepted %}<button name="decision" value="accept" class="rv-button">Przyjmij bez publikacji</button>{% endif %}
+        <button name="decision" value="save" class="rv-button">Zapisz zmiany</button>
+      </div>
+    </section>
+    </form>
+    <section class="rv-box" aria-label="Inne decyzje">
+      <form method="post" class="rv-buttons">
+        {% csrf_token %}
+        {% if can.rejected %}<button name="decision" value="reject" class="rv-button rv-danger">Odrzuć</button>{% endif %}
+        {% if can.spam %}<button name="decision" value="spam" class="rv-button rv-danger">Spam</button>{% endif %}
+        {% if report.status == "accepted" %}<button form="review" name="decision" value="reopen" class="rv-button">Cofnij przyjęcie</button>{% endif %}
+      </form>
+      {% if can.duplicate %}
+      <form method="post" class="rv-line">
+        {% csrf_token %}
+        <label for="duplicate_of">Duplikat zgłoszenia o numerze</label>
+        <input id="duplicate_of" name="duplicate_of" type="text" required placeholder="SF-…" autocomplete="off" autocapitalize="characters">
+        <button name="decision" value="duplicate" class="rv-button">Oznacz jako duplikat</button>
+      </form>
+      {% endif %}
+    </section>
+    {% else %}
+      {% if can_reopen or can.resolved or report.status == "resolved" or report.duplicate_of %}
+      <section class="rv-box" aria-labelledby="decision">
+        <h2 id="decision">Decyzja</h2>
+        {% if report.duplicate_of %}<p>Duplikat zgłoszenia <a href="{% url 'admin:reports_report_change' report.duplicate_of_id %}">{{ report.duplicate_of.number }}</a>.</p>{% endif %}
+        <form method="post" class="rv-buttons">
+          {% csrf_token %}
+          {% if can_reopen %}<button name="decision" value="reopen" class="rv-button">Przywróć do decyzji</button>{% endif %}
+          {% if can.resolved %}<button name="decision" value="resolve" class="rv-button">Oznacz jako rozwiązane</button>{% endif %}
+          {% if report.status == "resolved" %}<button name="decision" value="unresolve" class="rv-button">Jednak nierozwiązane</button>{% endif %}
+        </form>
+      </section>
+      {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="rv-side">
+    {% if not report.purged_at %}
+    <section class="rv-box rv-private" aria-labelledby="private">
+      <h2 id="private">Prywatne, nigdy na GitHubie</h2>
+      <h3>Osoba</h3>
+      {% if report.reporter %}
+      <dl>
+        {% if report.reporter.name %}<dt>Imię i nazwisko</dt><dd>{{ report.reporter.name }}</dd>{% endif %}
+        {% if report.reporter.email %}<dt>E-mail</dt><dd><a href="mailto:{{ report.reporter.email }}">{{ report.reporter.email }}</a></dd>{% endif %}
+        {% if report.reporter.id %}<dt>Identyfikator</dt><dd>{{ report.reporter.id }}</dd>{% endif %}
+      </dl>
+      <p class="rv-hint">Te dane podała strona aplikacji. Nikt ich nie zweryfikował.</p>
+      {% else %}<p>Nie podała danych.</p>{% endif %}
+
+      <h3>Strona</h3>
+      <dl>
+        {% if report.page_title %}<dt>Tytuł</dt><dd>{{ report.page_title }}</dd>{% endif %}
+        {% if report.page_url %}<dt>Adres</dt><dd>{{ report.page_url }}</dd>{% endif %}
+        <dt>Szablon adresu</dt><dd>{% if report.route %}{{ report.route }}<br>{% endif %}{{ report.route_state.label }}{% if route_problem %}: {{ route_problem }}{% endif %}.
+          {% if report.public_route %}Będzie w publicznym tekście.{% else %}Strony nie będzie w publicznym tekście.{% endif %}</dd>
+      </dl>
+      {% if can_add_route %}
+      {# These buttons send the whole form, so that nothing typed there gets lost. #}
+      <button form="review" name="decision" value="add_route" class="rv-button">Dodaj szablon do listy aplikacji</button>
+      {% endif %}
+
+      {% if spots %}
+      <h3>Wskazane miejsca</h3>
+      <ol>{% for spot in spots %}<li>{{ spot.what }}{% if spot.under %}, w: {{ spot.under }}{% endif %}{% if spot.hook %} ({{ spot.hook }}){% endif %}{% if spot.picture %}, obraz {{ spot.picture.position }}{% endif %}</li>{% endfor %}</ol>
+      {% endif %}
+
+      <h3>Dane techniczne</h3>
+      {% if detail_rows %}<dl>{% for name, value in detail_rows %}<dt>{{ name }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% endif %}
+      {% if values %}<h4>Od aplikacji</h4><dl>{% for name, value in values %}<dt>{{ name }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>{% endif %}
+      {% if values_missing %}<p class="rv-hint">Aplikacja nie zdążyła podać swoich danych.</p>{% endif %}
+      {% if errors %}
+      <h4>Błędy na stronie</h4>
+      <ol class="rv-errors">{% for error in errors %}<li>{{ error.message }}{% if error.place %}<br><span class="rv-hint">{{ error.place }}</span>{% endif %}{% if error.time %}<br><span class="rv-hint">{{ error.time }}</span>{% endif %}</li>{% endfor %}</ol>
+      {% endif %}
+      {% if errors_dropped %}<p class="rv-hint">Pominięte błędy: {{ errors_dropped }}.</p>{% endif %}
+      <dl>
+        {% if report.release %}<dt>Wersja aplikacji</dt><dd>{{ report.release }}<br>Będzie w publicznym tekście.</dd>{% endif %}
+        {% if report.language %}<dt>Język strony</dt><dd>{{ report.language }}</dd>{% endif %}
+        {% if report.user_agent %}<dt>User-Agent</dt><dd>{{ report.user_agent }}</dd>{% endif %}
+      </dl>
+    </section>
+    {% endif %}
+
+    <section class="rv-box" aria-labelledby="historia">
+      <h2 id="historia">Historia</h2>
+      <ol class="rv-history">
+        {% for entry in history %}
+        <li><time datetime="{{ entry.history_date|date:'c' }}">{{ entry.history_date|date:"j E, H:i" }}</time> {{ entry.history_change_reason|default:"Zgłoszenie przyszło" }}{% if entry.history_user %}, {{ entry.history_user }}{% endif %}</li>
+        {% endfor %}
+      </ol>
+    </section>
+  </div>
+  </div>
+</main>
+{% endblock %}

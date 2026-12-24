@@ -1,0 +1,25 @@
+{
+  "name": "solvro-feedback-workspace",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.5.0",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "build": "pnpm --filter @solvro/feedback build",
+    "dev": "pnpm --filter playground dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @solvro/feedback test",
+    "test:browser": "pnpm --filter playground test:browser",
+    "test:service": "pnpm --filter playground test:service",
+    "test:package": "pnpm --filter @solvro/feedback test:package"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3",
+    "typescript": "7.1.2"
+  }
+}

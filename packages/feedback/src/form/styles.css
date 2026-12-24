@@ -1,0 +1,108 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "../form";
+@source "../picture";
+@source "../point";
+
+/* The rest of the variables is in launcher.css.ts, because the button needs them too. */
+.sfb {
+  --raised: var(--solvro-feedback-raised, #f1f5fe);
+  --line: var(--solvro-feedback-line, #d5ddef);
+  --danger: var(--solvro-feedback-danger, #b3261e);
+}
+.sfb[data-theme="dark"] {
+  --raised: var(--solvro-feedback-raised, #223263);
+  --line: var(--solvro-feedback-line, #35467c);
+  --danger: var(--solvro-feedback-danger, #ffb4a9);
+}
+
+/* See `aboveModals`: only a way to the top, with nothing of its own to see. */
+.sfb-lift {
+  all: unset;
+  position: fixed;
+}
+.sfb-lift::backdrop {
+  background: none;
+}
+
+@theme inline {
+  --font-sans: inherit;
+  --default-font-family: inherit;
+  --color-background: var(--surface);
+  --color-foreground: var(--ink);
+  --color-muted: var(--raised);
+  --color-muted-foreground: var(--muted);
+  --color-border: var(--line);
+  --color-input: var(--edge);
+  --color-ring: var(--spark);
+  --color-primary: var(--accent);
+  --color-primary-strong: color-mix(in srgb, var(--accent), var(--ink) 18%);
+  --color-primary-foreground: var(--on-accent);
+  --color-destructive: var(--danger);
+  --color-spark: var(--spark);
+  --color-veil: rgb(8 16 42 / 0.5);
+  --radius-field: var(--round);
+  --drop-shadow-sheet: 0 10px 28px rgb(8 16 42 / 0.35);
+  --animate-sheet: sfb-sheet 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop: sfb-pop 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-veil: sfb-veil 0.2s ease-out;
+  --animate-stroke: sfb-stroke 0.5s cubic-bezier(0.6, 0, 0.2, 1) both;
+  --animate-work: sfb-work 0.9s ease-in-out infinite;
+}
+
+@keyframes sfb-sheet {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes sfb-pop {
+  from {
+    transform: scale(0.98);
+    opacity: 0;
+  }
+}
+@keyframes sfb-veil {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sfb-stroke {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes sfb-work {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+/* The 45° cut: lower right on things to press, upper left on the sheet. */
+@utility cut-corner {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%);
+}
+@utility cut-sheet {
+  clip-path: polygon(22px 0, 100% 0, 100% 100%, 0 100%, 0 22px);
+}
+
+@layer base {
+  button,
+  textarea,
+  input {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--spark), transparent 65%);
+  }
+}

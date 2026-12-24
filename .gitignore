@@ -36,8 +36,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/backend/lib/
+/backend/lib64/
 parts/
 sdist/
 var/
@@ -70,6 +70,7 @@ coverage.xml
 *.cover
 *.py,cover
 .hypothesis/
+.pytest_cache/
 cover/
 
 # Translations
@@ -179,6 +180,28 @@ db.json
 
 # macOS
 .DS_Store
+# Node / pnpm workspace
+node_modules/
+dist/
+dist-*/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Local backend data
+backend/media/
+backend/staticfiles/
+
+# Locally packed widget
+*.tgz
+
+# A folder of sources, not of results
+!packages/feedback/build/
+
+# Next.js example
+.next/
+next-env.d.ts
+packages/feedback/.samples/
 
 # Zed
 .zed

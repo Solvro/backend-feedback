@@ -1,0 +1,17 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/logo_solvro_mono.svg' %}">
+  <link rel="stylesheet" href="{{ swagger_ui_css }}">
+  <link rel="stylesheet" href="{% static 'site/api.css' %}">
+</head>
+<body>
+  <noscript>This page needs JavaScript. The description itself is at <a href="{% url 'schema' %}">{% url 'schema' %}</a>.</noscript>
+  <div id="swagger-ui"></div>
+  <script src="{{ swagger_ui_bundle }}"></script>
+  <script src="{{ script_url }}"></script>
+</body>
+</html>

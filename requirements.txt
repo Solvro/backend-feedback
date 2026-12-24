@@ -1,8 +1,0 @@
-python-dotenv~=1.2.2
-Django~=6.0.3
-django-simple-history~=3.11.0
-psycopg[binary]==3.3.3
-drf-spectacular==0.29.0
-djangorestframework~=3.16.1
-Authlib~=1.7.2
-requests~=2.34.2

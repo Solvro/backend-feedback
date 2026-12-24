@@ -1,0 +1,46 @@
+{
+  "id": "0b3f1c9e-6a34-4a55-9a0e-6b1f2f6f9d11",
+  "replaces": ["5d0c7a52-3f0b-4a8e-8f0a-2c9b1e7d4a60"],
+  "correction_key": "ZXhhbXBsZS1rZXktb25seS1mb3ItdGVzdHMtMDAwMDA",
+  "kind": "bug",
+  "message": "Po wysłaniu quizu wynik pokazuje 0%.",
+  "language": "pl",
+  "release": "2026.12.1",
+  "page": {
+    "url": "https://app.example/quiz/3f2a",
+    "route": "/quiz/[quizId]",
+    "title": "Quiz: Analiza"
+  },
+  "pictures": [
+    { "part": "p1", "origin": "page", "hidden": 3 },
+    { "part": "p2", "origin": "file", "hidden": 0 }
+  ],
+  "spots": [
+    {
+      "what": "przycisk „Zakończ”",
+      "under": "Wyniki",
+      "hook": "finish-quiz",
+      "picture": "p1"
+    }
+  ],
+  "person": { "id": "42", "name": "Ada Kowalska", "email": "ada@example.com" },
+  "details": {
+    "browser": "Chrome 140",
+    "system": "macOS 15",
+    "language": "pl-PL",
+    "window": { "width": 1280, "height": 720 },
+    "pixel_density": 2,
+    "online": true,
+    "errors": [
+      {
+        "time": "2026-12-01T10:15:30.000Z",
+        "message": "TypeError: score is undefined",
+        "place": "quiz.js:120:8"
+      }
+    ],
+    "errors_dropped": 2,
+    "values": { "questions": 12, "mode": "exam", "offline_copy": false },
+    "values_missing": false
+  },
+  "trap": ""
+}

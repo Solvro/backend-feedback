@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block nav %}
+  <a href="{% url 'api-docs' %}" class="button">API</a>
+  {% if request.user.is_authenticated %}
+  <a href="/admin/" class="button primary">Panel</a>
+  <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button type="submit" class="button">Wyloguj</button></form>
+  {% else %}
+  <a href="{% url 'admin:login' %}" class="button primary">Zaloguj się</a>
+  {% endif %}
+{% endblock %}
+
+{% block body %}
+<main class="page">
+  <section class="card">
+    <h1>Zgłoszenia ze wszystkich aplikacji Solvro, prywatne do czasu akceptacji</h1>
+    <p>
+      Osoby korzystające z aplikacji zgłaszają błędy, pomysły i pytania przez widżet
+      <code>@solvro/feedback</code>. Zgłoszenia trafiają tutaj i są prywatne. Moderator
+      sprawdza każde z nich i dopiero wtedy powstaje zgłoszenie na GitHubie, bez danych
+      osoby zgłaszającej.
+    </p>
+    <p>
+      Wyjątek: aplikacja może pozwolić, żeby zgłoszenia z podglądu pull requesta od razu
+      stawały się w nim komentarzami. Widżet mówi o tym przed wysłaniem.
+    </p>
+  </section>
+
+  <div class="pair">
+    <section class="card">
+      <h2>1. Konto moderatora</h2>
+      <ol>
+        <li>Zaloguj się przez Solvro Auth albo <a href="{% url 'admin_register' %}">załóż konto</a> z e-mailem i hasłem.</li>
+        <li>Poczekaj, aż administrator zatwierdzi konto.</li>
+        <li>Administrator doda Cię jako moderatora aplikacji. Od tej chwili widzisz jej zgłoszenia.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>2. Aplikacja</h2>
+      <ol>
+        <li>Administrator dodaje aplikację w panelu: jej adresy, repozytorium GitHub i szablony stron.</li>
+        <li>Klucz aplikacji jest publiczny, więc może być w kodzie strony. O dostępie decyduje lista adresów.</li>
+        <li>Strona spoza listy szablonów nie pojawi się na GitHubie. Zobaczy ją tylko moderator.</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>3. Widżet</h2>
+    <p>Gotowy przykład z kluczem jest też w panelu, przy każdej aplikacji.</p>
+    <div class="pair">
+      <div class="code">
+        <pre tabindex="0" role="region" aria-label="Widżet na dowolnej stronie"><code>{{ plain_setup }}</code></pre>
+        <button type="button" class="button copy">Kopiuj</button>
+      </div>
+      <div class="code">
+        <pre tabindex="0" role="region" aria-label="Widżet w aplikacji z Reactem"><code>{{ react_setup }}</code></pre>
+        <button type="button" class="button copy">Kopiuj</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>4. Samo API</h2>
+    <p>
+      Zgłoszenie to jedna część <code>report</code> w JSON i po jednym pliku na obraz:
+      najwyżej {{ pictures }} obrazy PNG lub JPEG, do {{ picture_mb }} MB każdy
+      i {{ pictures_mb }} MB razem. To samo <code>id</code> wysłane drugi raz niczego nie dubluje.
+      Wszystkie pola opisuje <a href="{% url 'api-docs' %}">dokumentacja API</a>.
+    </p>
+    <div class="pair">
+      <div class="code">
+        <pre tabindex="0" role="region" aria-label="Przykładowe zapytanie"><code>curl {{ service_url }}/api/v1/apps/$APP_KEY/reports \
+  -H "Origin: https://testownik.solvro.pl" \
+  -F 'report={
+    "id": "'$(uuidgen)'",
+    "kind": "bug",
+    "message": "Po wysłaniu quizu wynik pokazuje 0%.",
+    "page": {
+      "url": "https://testownik.solvro.pl/quiz/12",
+      "route": "/quiz/[quizId]"
+    }
+  };type=application/json'</code></pre>
+        <button type="button" class="button copy">Kopiuj</button>
+      </div>
+      <div class="code">
+        <pre tabindex="0" role="region" aria-label="Przykładowe odpowiedzi"><code>201 Created
+{
+  "number": "SF-7K3QM2XA9D",
+  "state": "received",
+  "public_url": null,
+  "receipt": "kq0uWn3J…"
+}
+
+4xx / 5xx
+{
+  "code": "message_empty",
+  "detail": "For developers, in English.",
+  "picture": null,
+  "retry_after": null
+}</code></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 id="public">Co trafia na GitHuba</h2>
+    <div class="scroll" tabindex="0" role="region" aria-labelledby="public">
+      <table>
+        <thead><tr><th scope="col">Dane</th><th scope="col">Moderator</th><th scope="col">GitHub, po akceptacji</th></tr></thead>
+        <tbody>
+          <tr><td>Tekst zgłoszenia albo wersja moderatora</td><td>Tak</td><td>Tak</td></tr>
+          <tr><td>Rodzaj, aplikacja, wersja, środowisko, numer zgłoszenia</td><td>Tak</td><td>Tak</td></tr>
+          <tr><td>Rodzina przeglądarki i systemu</td><td>Tak</td><td>Tak</td></tr>
+          <tr><td>Obrazy</td><td>Tak</td><td>Tylko zaznaczone przez moderatora</td></tr>
+          <tr><td>Szablon strony, np. <code>/quiz/[quizId]</code></td><td>Tak</td><td>Tylko z listy aplikacji</td></tr>
+          <tr><td>Pełny adres, ścieżka i tytuł strony, wskazane miejsca</td><td>Tak</td><td>Nigdy</td></tr>
+          <tr><td>Imię, e-mail i identyfikator osoby</td><td>Tak, jeśli je dołączyła</td><td>Nigdy</td></tr>
+          <tr><td>Informacje techniczne</td><td>Tak, jeśli je dołączyła</td><td>Nigdy</td></tr>
+          <tr><td>Adres IP</td><td>Nie; zapisujemy tylko skrót</td><td>Nigdy</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+{% endblock %}

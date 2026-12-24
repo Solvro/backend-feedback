@@ -1,0 +1,5 @@
+<ul>
+  {% for place in places %}
+  <li>{% if place.address %}<a href="{{ place.address }}" target="_blank" rel="noopener">{{ place.address }}</a>{% elif place.pull_request %}Poszukaj numeru <strong>{{ report.number }}</strong> w <a href="https://github.com/{{ place.repo }}/pull/{{ place.pull_request }}" target="_blank" rel="noopener">pull requeście #{{ place.pull_request }} w {{ place.repo }}</a>.{% else %}Poszukaj numeru <strong>{{ report.number }}</strong> w <a href="https://github.com/{{ place.repo }}/issues?q=%22{{ report.number }}%22" target="_blank" rel="noopener">zgłoszeniach w {{ place.repo }}</a>.{% endif %}</li>
+  {% endfor %}
+</ul>

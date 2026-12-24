@@ -1,0 +1,106 @@
+name: Backend
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ["main"]
+    paths: ["backend/**", "openapi.json", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", "openapi.json", ".github/workflows/backend.yml"]
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: backend/requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check . --output-format=github
+
+      - name: Format
+        run: ruff format --check .
+
+      - name: Migrations are up to date
+        run: python manage.py makemigrations --check --dry-run
+
+      - name: Tests
+        run: python manage.py test
+
+      - name: OpenAPI contract is current
+        run: |
+          python manage.py spectacular --file /tmp/openapi.json --format openapi-json
+          diff -u ../openapi.json /tmp/openapi.json
+
+  # Workers and requests that race need a database with several writers.
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DB_ENGINE: django.db.backends.postgresql
+      DB_NAME: postgres
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_HOST: localhost
+      DB_PORT: "5432"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: "pip"
+          cache-dependency-path: backend/requirements*.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Tests on PostgreSQL
+        run: python manage.py test
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        run: docker build -t solvro-feedback .
+
+      - name: Refuses to start without real secrets
+        run: |
+          if docker run --rm solvro-feedback; then exit 1; fi
+
+      - name: Starts with them
+        run: |
+          {
+            echo "SECRET_KEY=$(openssl rand -hex 40)"
+            echo "DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "PUBLIC_BASE_URL=https://feedback.example"
+            echo "ALLOWED_HOSTS=feedback.example"
+            echo "NUM_PROXIES=1"
+          } > .env
+          IMAGE=solvro-feedback docker compose up -d --no-build --wait --wait-timeout 180
+          test "$(docker compose exec -T web id -u)" = 10001
+          docker compose down -v

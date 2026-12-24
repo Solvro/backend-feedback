@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Załóż konto · Solvro Feedback{% endblock %}
+{% block body %}
+<main class="narrow">
+  <h1>Załóż konto</h1>
+  <p>Zalogujesz się, gdy administrator zatwierdzi konto.</p>
+  {% include "admin/_messages.html" %}
+  {% if solvro %}
+  <a href="{% url 'solvro_login' %}" class="button primary">Dalej przez Solvro Auth</a>
+  <p class="or">albo wypełnij formularz</p>
+  {% endif %}
+  <form method="post" class="form">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="field">
+      <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+      <input id="{{ field.id_for_label }}" name="{{ field.html_name }}" type="{{ field.field.widget.input_type }}" value="{% if field.field.widget.input_type != 'password' %}{{ field.value|default_if_none:'' }}{% endif %}"
+        {% if field.field.required %}required{% endif %}
+        {% if field.field.widget.input_type == 'email' %}autocomplete="email"{% elif field.field.widget.input_type == 'password' %}autocomplete="new-password"{% endif %}
+        {% if field.help_text %}aria-describedby="{{ field.id_for_label }}-hint"{% endif %}>
+      {% if field.help_text %}<div class="hint" id="{{ field.id_for_label }}-hint">{{ field.help_text|safe }}</div>{% endif %}
+      {% if field.errors %}<span class="wrong">{{ field.errors|striptags }}</span>{% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="button">Załóż konto</button>
+  </form>
+  <p>Masz już konto? <a href="{% url 'admin:login' %}">Zaloguj się</a></p>
+</main>
+{% endblock %}
