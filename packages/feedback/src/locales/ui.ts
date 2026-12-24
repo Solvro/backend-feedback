@@ -121,11 +121,11 @@ const pl = {
   "preview.open": "Otwórz opis zmian na GitHubie: {title}",
 
   "send.notice":
-    "Zespół najpierw sprawdzi zgłoszenie. Opis, wybrane obrazy i ogólne dane (strona, wersja aplikacji, przeglądarka, system) mogą trafić na publiczny GitHub. Nie podamy tam Twojego konta.",
+    "Twoje zgłoszenie najpierw przeczyta nasz zespół. Potem możemy opublikować je na GitHubie, gdzie każdy zobaczy opis, obrazy, stronę, wersję aplikacji, przeglądarkę i system. Nie napiszemy, od kogo jest.",
   "send.notice.direct":
-    "Opis i ogólne dane (strona, wersja aplikacji, przeglądarka, system) od razu zobaczy każdy na publicznym GitHubie. Nie podamy tam Twojego konta.",
+    "Twoje zgłoszenie od razu pojawi się na GitHubie. Każdy zobaczy tam opis, stronę, wersję aplikacji, przeglądarkę i system. Nie napiszemy, od kogo jest.",
   "send.notice.unknown":
-    "Opis, wybrane obrazy i ogólne dane (strona, wersja aplikacji, przeglądarka, system) mogą trafić na publiczny GitHub. Nie podamy tam Twojego konta.",
+    "Twoje zgłoszenie może pojawić się na GitHubie, gdzie każdy zobaczy opis, obrazy, stronę, wersję aplikacji, przeglądarkę i system. Nie napiszemy, od kogo jest.",
   "send.button": "Wyślij",
   "send.sending": "Wysyłam",
   "send.slow": "To trwa dłużej niż zwykle, ale próbujemy dalej. Możesz poczekać albo przerwać.",
@@ -355,11 +355,11 @@ const en: Record<UiMessage, string> = {
   "preview.open": "Open the change on GitHub: {title}",
 
   "send.notice":
-    "The team checks every report first. The text, chosen pictures and general details (page, app version, browser, system) may appear on public GitHub. Your account is never named there.",
+    "Our team reads your report first. We may then publish it on GitHub, where anyone can see the text, pictures, page, app version, browser and system. We won't say who sent it.",
   "send.notice.direct":
-    "Everyone can see the text and general details (page, app version, browser, system) on public GitHub right away. Your account is never named there.",
+    "Your report appears on GitHub right away. Anyone can see the text, page, app version, browser and system there. We won't say who sent it.",
   "send.notice.unknown":
-    "The text, chosen pictures and general details (page, app version, browser, system) may appear on public GitHub. Your account is never named there.",
+    "Your report may appear on GitHub, where anyone can see the text, pictures, page, app version, browser and system. We won't say who sent it.",
   "send.button": "Send",
   "send.sending": "Sending",
   "send.slow": "This is taking longer than usual, but we keep trying. You can wait or stop.",

@@ -33,9 +33,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       dependencies: Record<string, string>;
     };
 
-    // The owner has not chosen a licence yet, so the package must not claim one.
-    expect(!("license" in manifest), "package.json names a licence");
-    expect(!files.some((name) => /^licen[cs]e/i.test(name)), "there is a licence file");
+    expect(manifest.license === "MIT", "package.json does not name the licence");
+    expect(has("LICENSE"), "the licence file is missing");
     for (const entry of Object.values(manifest.exports))
       for (const target of typeof entry === "string" ? [entry] : [entry.types, entry.default])
         if (!target.includes("*")) expect(has(target.slice(2)), `${target} is missing`);

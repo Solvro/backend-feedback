@@ -156,3 +156,7 @@ feat(auth): add Solvro auth integration
 fix(report): validate max 5 attachments
 docs: update README with local setup
 ```
+
+## 📄 Licencja
+
+[MIT](LICENSE)

@@ -17,7 +17,7 @@ test("a reviewed preview says before sending that a moderator looks first", asyn
   await open(page, "situation=preview_reviewed&delay=20");
   await expect(dialog(page)).toContainText("Podgląd zmian nr 12");
   await expect(dialog(page)).toContainText("To zgłoszenie najpierw sprawdzi moderator");
-  await expect(dialog(page)).toContainText("Zespół najpierw sprawdzi zgłoszenie");
+  await expect(dialog(page)).toContainText("najpierw przeczyta nasz zespół");
   await expect(dialog(page).getByRole("link")).toHaveAttribute(
     "href",
     "https://github.com/Solvro/web-testownik/pull/12",
@@ -28,8 +28,8 @@ test("a direct preview says that the text is public at once, unless it waits", a
   await open(page, "situation=preview_direct&delay=20");
   const now = "od razu pojawi się jako publiczny komentarz";
   await expect(dialog(page)).toContainText(now);
-  await expect(dialog(page)).toContainText("od razu zobaczy każdy na publicznym GitHubie");
-  await expect(dialog(page)).not.toContainText("najpierw sprawdzi");
+  await expect(dialog(page)).toContainText("od razu pojawi się na GitHubie");
+  await expect(dialog(page)).not.toContainText("najpierw");
   await noProblems(page);
   await fits(page);
 
@@ -55,8 +55,8 @@ test("a direct preview says that the text is public at once, unless it waits", a
 
 test("when the service does not tell its rules, nothing is promised", async ({ page }) => {
   await open(page, "situation=offline&delay=20");
-  await expect(dialog(page)).toContainText("mogą trafić na publiczny GitHub");
-  await expect(dialog(page)).not.toContainText("najpierw sprawdzi");
+  await expect(dialog(page)).toContainText("może pojawić się na GitHubie");
+  await expect(dialog(page)).not.toContainText("najpierw");
 });
 
 test("the private link is on the confirmation, and nowhere else", async ({ page }) => {

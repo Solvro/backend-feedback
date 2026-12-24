@@ -52,3 +52,7 @@ pnpm typecheck     # also checks the samples in INTEGRATION.md
 pnpm test:browser  # all browsers; add --project=firefox or a file name for a part
 pnpm test:service  # together with the service in backend/
 ```
+
+## Licence
+
+[MIT](LICENSE)

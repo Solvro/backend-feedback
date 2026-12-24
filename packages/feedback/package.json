@@ -2,6 +2,7 @@
   "name": "@solvro/feedback",
   "version": "0.1.0",
   "description": "Lets people using a Solvro web app report a bug, an idea or a question.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Solvro/backend-solvro-feedback.git",
