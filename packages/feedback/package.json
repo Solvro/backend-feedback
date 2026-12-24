@@ -1,0 +1,68 @@
+{
+  "name": "@solvro/feedback",
+  "version": "0.1.0",
+  "description": "Lets people using a Solvro web app report a bug, an idea or a question.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Solvro/backend-solvro-feedback.git",
+    "directory": "packages/feedback"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "INTEGRATION.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/types/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./route": {
+      "types": "./dist/types/route.d.ts",
+      "default": "./dist/route.js"
+    },
+    "./mock": {
+      "types": "./dist/types/mock.d.ts",
+      "default": "./dist/mock.js"
+    },
+    "./script/*": "./dist/script/*",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "solvro-feedback": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json && node scripts/check-samples.ts",
+    "test": "node --test 'test/*.test.ts'",
+    "test:package": "node scripts/check-package.ts",
+    "test:next": "node scripts/check-next.ts"
+  },
+  "peerDependencies": {
+    "react": ">=18.2",
+    "react-dom": ">=18.2"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.94.0",
+    "modern-screenshot": "^4.7.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.4"
+  }
+}

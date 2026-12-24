@@ -1,0 +1,4 @@
+packages:
+  - packages/*
+  - examples/playground
+minimumReleaseAge: 4320
