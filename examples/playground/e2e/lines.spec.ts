@@ -104,13 +104,16 @@ test("lines that cannot be repeated are covered, never shown in another place", 
       const middle = ({ top, bottom }: { top: number; bottom: number }) => (top + bottom) / 2;
       const inside = (at: number, rows: typeof lines) =>
         rows.some(({ top, bottom }) => at >= top - 3 && at <= bottom + 3);
+      // Small print above a word is centred over it only on the page, and covered with it.
+      const small = ({ top, bottom }: { top: number; bottom: number }) => bottom - top < 7;
       for (const [at, row] of lines.entries())
-        expect.soft(inside(middle(row), copy), `${where}: line ${at + 1} is there`).toBe(true);
+        expect
+          .soft(small(row) || inside(middle(row), copy), `${where}: line ${at + 1} is there`)
+          .toBe(true);
       for (const [at, row] of copy.entries())
         expect
           .soft(
-            // Small print above a word is centred over it only on the page.
-            row.bottom - row.top < 7 || row.bottom - row.top > 60 || inside(middle(row), lines),
+            small(row) || row.bottom - row.top > 60 || inside(middle(row), lines),
             `${where}: row ${at + 1} of the copy is where the page has a line`,
           )
           .toBe(true);

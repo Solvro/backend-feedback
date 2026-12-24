@@ -50,8 +50,8 @@ async function rows(picture: string) {
       let first = -1;
       let last = -1;
       for (let at = 0; at < w; at++)
-        // Darker than a faint edge of a letter; the boxes are white.
-        if (data[(line * w + at) * 4]! < 150) {
+        // The boxes are white. Thin grey letters are paler on Linux than on macOS.
+        if (data[(line * w + at) * 4]! < 200) {
           if (first < 0) first = at;
           last = at;
         }
