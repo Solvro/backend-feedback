@@ -1,0 +1,27 @@
+/* Swagger UI's own colours are too light to read white text on. */
+body {
+  margin: 0;
+}
+
+.swagger-ui .info .title small,
+.swagger-ui .info .title small pre {
+  background: #4b5563;
+}
+
+.swagger-ui .info .title small.version-stamp,
+.swagger-ui .info .title small.version-stamp pre {
+  background: #3f6212;
+}
+
+.swagger-ui .opblock.opblock-get .opblock-summary-method {
+  background: #1d4ed8;
+}
+
+.swagger-ui .opblock.opblock-post .opblock-summary-method {
+  background: #047857;
+}
+
+.swagger-ui .info a,
+.swagger-ui .info .link {
+  color: #1d4ed8;
+}

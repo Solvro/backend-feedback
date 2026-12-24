@@ -1,0 +1,28 @@
+{% load static %}<!doctype html>
+<html lang="{% block language %}pl{% endblock %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Solvro Feedback{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'img/logo_solvro_mono.svg' %}">
+  <link rel="stylesheet" href="{% static 'site/site.css' %}">
+  <script src="{% static 'site/theme.js' %}"></script>
+  <script src="{% static 'site/site.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="bar">
+    <a href="/">
+      <img class="for-light" src="{% static 'img/solvro-wordmark-light.png' %}" alt="Solvro Feedback">
+      <img class="for-dark" src="{% static 'img/solvro-wordmark-dark.png' %}" alt="Solvro Feedback">
+    </a>
+    <nav aria-label="{% block nav_label %}Strony{% endblock %}">
+      <button id="theme-toggle" type="button" class="button icon" aria-label="{% block theme_label %}Zmień motyw{% endblock %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+      </button>
+      {% block nav %}{% endblock %}
+    </nav>
+  </header>
+  {% block body %}{% endblock %}
+</body>
+</html>

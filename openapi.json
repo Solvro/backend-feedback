@@ -1,0 +1,885 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "Solvro Feedback API",
+        "version": "1.0.0",
+        "description": "Public API used by the @solvro/feedback widget to send reports. Reports are stored privately and published to GitHub after a moderator approves them, or as a comment in the pull request of a preview when the application allows that."
+    },
+    "paths": {
+        "/api/v1/apps/{app_key}/config": {
+            "get": {
+                "operationId": "get_config",
+                "description": "Cacheable for 60 seconds. The widget works without it.",
+                "summary": "What this application accepts",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "app_key",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "The application's public key.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Config"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `invalid_request`: The request does not have the agreed format."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `origin_not_allowed`: This origin is not on the application's list.\n- `app_paused`: The application is switched off."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `app_unknown`: Unknown application key."
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `rate_limited`: Too many requests from this address."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `server_error`: Something went wrong in the service."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `busy`: The service is overloaded or restarting."
+                    }
+                }
+            }
+        },
+        "/api/v1/apps/{app_key}/preview": {
+            "get": {
+                "operationId": "get_preview",
+                "description": "The pull request behind the preview that asks.",
+                "summary": "Preview details",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "app_key",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "The application's public key.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Preview"
+                                }
+                            }
+                        },
+                        "description": ""
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `invalid_request`: The request does not have the agreed format."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `origin_not_allowed`: This origin is not on the application's list.\n- `app_paused`: The application is switched off."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `app_unknown`: Unknown application key.\n- `preview_unknown`: Not a preview, or no such pull request."
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `rate_limited`: Too many requests from this address."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `server_error`: Something went wrong in the service."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `busy`: The service is overloaded or restarting.\n- `github_unavailable`: GitHub could not be reached."
+                    }
+                }
+            }
+        },
+        "/api/v1/apps/{app_key}/reports": {
+            "post": {
+                "operationId": "send_report",
+                "description": "Stores a report privately. Nothing is public until a moderator approves it, unless `state` is `publishing`: then its text becomes a comment in the pull request of the preview.\n\nSend the same request again after a timeout, with its `id` and `correction_key`: the report is stored once and the answer describes the first version, with status 200. If the person changed something in between, `earlier_version_kept` is true.\n\nSend a corrected report under a new `id`, with the earlier ones in `replaces` and the same `correction_key`. The earlier versions are then deleted, or dropped when they arrive later.",
+                "summary": "Send a report",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "app_key",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "description": "The application's public key.",
+                        "required": true
+                    }
+                ],
+                "tags": [
+                    "api"
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReportForm"
+                            },
+                            "encoding": {
+                                "report": {
+                                    "contentType": "application/json"
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "responses": {
+                    "201": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReportAnswer"
+                                },
+                                "examples": {
+                                    "Received": {
+                                        "value": {
+                                            "number": "SF-7K3QM2XA9D",
+                                            "state": "received",
+                                            "public_url": null,
+                                            "receipt": "kq0uWn3Jc1m9yS4tQe7xZb2LrVf6HdPaGi8oTsEwNzM",
+                                            "earlier_version_kept": false
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Stored."
+                    },
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ReportAnswer"
+                                }
+                            }
+                        },
+                        "description": "A report with this id was already stored."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `invalid_request`: The request does not have the agreed format.\n- `message_empty`: `message` is required and may not be blank.\n- `message_too_long`: `message` is over the limit.\n- `too_many_pictures`: The report has too many pictures.\n- `picture_invalid`: The picture is not a readable PNG or JPEG."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `origin_not_allowed`: This origin is not on the application's list.\n- `app_paused`: The application is switched off.\n- `kind_not_accepted`: The application does not accept this kind."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `app_unknown`: Unknown application key."
+                    },
+                    "413": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `picture_too_large`: The picture has too many bytes or pixels.\n- `report_too_large`: The report is too large as a whole."
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `rate_limited`: Too many requests from this address."
+                    },
+                    "500": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `server_error`: Something went wrong in the service."
+                    },
+                    "503": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "- `busy`: The service is overloaded or restarting."
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Config": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "kinds": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ReportKind"
+                        },
+                        "minItems": 1
+                    },
+                    "limits": {
+                        "$ref": "#/components/schemas/Limits"
+                    },
+                    "preview": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PreviewMode"
+                            }
+                        ],
+                        "nullable": true
+                    }
+                },
+                "required": [
+                    "kinds",
+                    "limits",
+                    "name",
+                    "preview"
+                ]
+            },
+            "DetailError": {
+                "type": "object",
+                "properties": {
+                    "time": {
+                        "type": "string",
+                        "description": "ISO 8601."
+                    },
+                    "message": {
+                        "type": "string",
+                        "maxLength": 300
+                    },
+                    "place": {
+                        "type": "string",
+                        "description": "Place in the code, e.g. `quiz.js:120:8`.",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "message"
+                ]
+            },
+            "Details": {
+                "type": "object",
+                "properties": {
+                    "browser": {
+                        "type": "string",
+                        "description": "Family and major version.",
+                        "maxLength": 60
+                    },
+                    "system": {
+                        "type": "string",
+                        "description": "Family and major version.",
+                        "maxLength": 60
+                    },
+                    "language": {
+                        "type": "string",
+                        "maxLength": 16
+                    },
+                    "window": {
+                        "$ref": "#/components/schemas/Window"
+                    },
+                    "pixel_density": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "online": {
+                        "type": "boolean"
+                    },
+                    "errors": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DetailError"
+                        }
+                    },
+                    "errors_dropped": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "How many older errors were left out."
+                    },
+                    "values": {
+                        "type": "object",
+                        "additionalProperties": {},
+                        "description": "At most 20 named values from the host, each a number, a boolean, or text up to 200 characters. Nested data is dropped."
+                    },
+                    "values_missing": {
+                        "type": "boolean",
+                        "description": "True when the host's function failed."
+                    }
+                }
+            },
+            "Error": {
+                "type": "object",
+                "properties": {
+                    "code": {
+                        "$ref": "#/components/schemas/ErrorCode"
+                    },
+                    "detail": {
+                        "type": "string",
+                        "description": "For developers, in English. Do not show it to people."
+                    },
+                    "picture": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`part` of the picture that is to blame."
+                    },
+                    "retry_after": {
+                        "type": "integer",
+                        "nullable": true,
+                        "description": "Seconds; equals the `Retry-After` header."
+                    }
+                },
+                "required": [
+                    "code",
+                    "detail",
+                    "picture",
+                    "retry_after"
+                ]
+            },
+            "ErrorCode": {
+                "enum": [
+                    "invalid_request",
+                    "message_empty",
+                    "message_too_long",
+                    "too_many_pictures",
+                    "picture_invalid",
+                    "picture_too_large",
+                    "report_too_large",
+                    "origin_not_allowed",
+                    "app_paused",
+                    "kind_not_accepted",
+                    "app_unknown",
+                    "preview_unknown",
+                    "rate_limited",
+                    "github_unavailable",
+                    "busy",
+                    "server_error"
+                ],
+                "type": "string",
+                "description": "* `invalid_request` - Invalid Request\n* `message_empty` - Message Empty\n* `message_too_long` - Message Too Long\n* `too_many_pictures` - Too Many Pictures\n* `picture_invalid` - Picture Invalid\n* `picture_too_large` - Picture Too Large\n* `report_too_large` - Report Too Large\n* `origin_not_allowed` - Origin Not Allowed\n* `app_paused` - App Paused\n* `kind_not_accepted` - Kind Not Accepted\n* `app_unknown` - App Unknown\n* `preview_unknown` - Preview Unknown\n* `rate_limited` - Rate Limited\n* `github_unavailable` - Github Unavailable\n* `busy` - Busy\n* `server_error` - Server Error"
+            },
+            "Limits": {
+                "type": "object",
+                "properties": {
+                    "message_length": {
+                        "type": "integer"
+                    },
+                    "pictures": {
+                        "type": "integer",
+                        "description": "Pictures in one report."
+                    },
+                    "picture_bytes": {
+                        "type": "integer",
+                        "description": "Bytes of one picture."
+                    },
+                    "pictures_bytes": {
+                        "type": "integer",
+                        "description": "Bytes of all pictures."
+                    },
+                    "picture_pixels": {
+                        "type": "integer",
+                        "description": "Width times height."
+                    },
+                    "picture_side": {
+                        "type": "integer",
+                        "description": "Longer side, in pixels."
+                    },
+                    "spots": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "message_length",
+                    "picture_bytes",
+                    "picture_pixels",
+                    "picture_side",
+                    "pictures",
+                    "pictures_bytes",
+                    "spots"
+                ]
+            },
+            "Page": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "description": "Private. The http(s) address without query, fragment, user name and password. The service removes them again and does not store them.",
+                        "maxLength": 2048
+                    },
+                    "route": {
+                        "type": "string",
+                        "description": "Template such as `/quiz/[quizId]`. Published only when it is registered for the application; a wrong one never refuses the report.",
+                        "maxLength": 200
+                    },
+                    "title": {
+                        "type": "string",
+                        "description": "Private. Longer titles are cut.",
+                        "maxLength": 300
+                    }
+                },
+                "required": [
+                    "url"
+                ]
+            },
+            "Person": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "name": {
+                        "type": "string",
+                        "maxLength": 200
+                    },
+                    "email": {
+                        "type": "string",
+                        "maxLength": 254
+                    }
+                }
+            },
+            "PictureInput": {
+                "type": "object",
+                "properties": {
+                    "part": {
+                        "type": "string",
+                        "description": "Name of the multipart file part.",
+                        "maxLength": 64
+                    },
+                    "origin": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PictureOrigin"
+                            }
+                        ],
+                        "description": "`page`: made by the widget. `file`: chosen by the person.\n\n* `page` - Zrzut strony\n* `file` - Plik wybrany przez osobę"
+                    },
+                    "hidden": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "default": 0,
+                        "description": "How many places are covered."
+                    }
+                },
+                "required": [
+                    "origin",
+                    "part"
+                ]
+            },
+            "PictureOrigin": {
+                "enum": [
+                    "page",
+                    "file"
+                ],
+                "type": "string",
+                "description": "* `page` - Zrzut strony\n* `file` - Plik wybrany przez osobę"
+            },
+            "Preview": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string",
+                        "format": "uri"
+                    },
+                    "open": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "number",
+                    "open",
+                    "title",
+                    "url"
+                ]
+            },
+            "PreviewMode": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "integer",
+                        "description": "Pull request number."
+                    },
+                    "publishes": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PreviewPublishes"
+                            }
+                        ],
+                        "description": "`directly`: as a comment, without a moderator. A report with a picture, a web or email address, or 5 digits in a row still waits for one. `after_review` also when the pull request is closed.\n\n* `directly` - directly\n* `after_review` - after_review"
+                    }
+                },
+                "required": [
+                    "number",
+                    "publishes"
+                ]
+            },
+            "PreviewPublishes": {
+                "enum": [
+                    "directly",
+                    "after_review"
+                ],
+                "type": "string",
+                "description": "* `directly` - directly\n* `after_review` - after_review"
+            },
+            "ReportAnswer": {
+                "type": "object",
+                "properties": {
+                    "number": {
+                        "type": "string",
+                        "description": "For example `SF-7K3QM2XA9D`. Public."
+                    },
+                    "state": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ReportState"
+                            }
+                        ],
+                        "description": "`received`: a moderator looks first. `publishing`: accepted for direct publishing and waiting in the queue.\n\n* `received` - received\n* `publishing` - publishing"
+                    },
+                    "public_url": {
+                        "type": "string",
+                        "format": "uri",
+                        "nullable": true,
+                        "description": "Set when a repeat finds the report published."
+                    },
+                    "receipt": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "A secret for the link `/r#<receipt>` of this service, where the person sees the state and can withdraw the report. Only in the first answer; null in a repeat. Do not store or log it."
+                    },
+                    "earlier_version_kept": {
+                        "type": "boolean",
+                        "description": "True only in a repeat whose text, kind, pictures, pointed places or personal data differ from the stored report. The earlier version stays, and this one was not saved."
+                    },
+                    "replaced": {
+                        "type": "boolean",
+                        "description": "Only when `replaces` was sent. True: no earlier version stays. What was stored is deleted with its files, and what arrives within 30 days is dropped. False: a moderator already acted on an earlier version, or it was published, so it stays. An unknown id, a wrong key and another application's report make no difference."
+                    },
+                    "earlier_receipt": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "Only when `replaced` is false: a new `receipt` for the newest earlier version that stays. Its previous one stops working. Null in a repeat. Do not store or log it."
+                    }
+                },
+                "required": [
+                    "earlier_version_kept",
+                    "number",
+                    "public_url",
+                    "receipt",
+                    "state"
+                ]
+            },
+            "ReportForm": {
+                "type": "object",
+                "properties": {
+                    "report": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/ReportInput"
+                            }
+                        ],
+                        "description": "JSON, at most 131072 bytes."
+                    }
+                },
+                "required": [
+                    "report"
+                ],
+                "additionalProperties": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "PNG or JPEG, named as in `pictures[].part`. At most 5242880 bytes each, 15728640 together and 16777216 for the whole request."
+                }
+            },
+            "ReportInput": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "description": "Made by the widget. The same id again, with the same `correction_key`, stores nothing new and gets the same answer."
+                    },
+                    "replaces": {
+                        "oneOf": [
+                            {
+                                "type": "string",
+                                "format": "uuid"
+                            },
+                            {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                },
+                                "maxItems": 10
+                            }
+                        ],
+                        "description": "Earlier versions of this report whose sending was stopped: one `id` or a list of at most 10, newest first. Needs `correction_key`. See `replaced` in the answer. A wrong id is no error."
+                    },
+                    "correction_key": {
+                        "type": "string",
+                        "description": "A secret of 32 random bytes in base64url, the same in every version of one report. An earlier version is replaced only when it was sent with the same key. The service keeps only its hash. Do not log it.",
+                        "pattern": "^[A-Za-z0-9_-]{43}$"
+                    },
+                    "kind": {
+                        "$ref": "#/components/schemas/ReportKind"
+                    },
+                    "message": {
+                        "type": "string",
+                        "description": "Plain text, counted in Unicode characters after trimming.",
+                        "maxLength": 10000
+                    },
+                    "language": {
+                        "type": "string",
+                        "maxLength": 16
+                    },
+                    "release": {
+                        "type": "string",
+                        "description": "Letters, digits and `. _ + -`. Anything else is dropped.",
+                        "maxLength": 64
+                    },
+                    "page": {
+                        "$ref": "#/components/schemas/Page"
+                    },
+                    "pictures": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PictureInput"
+                        },
+                        "description": "In the order shown to the person.",
+                        "maxItems": 4
+                    },
+                    "spots": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Spot"
+                        },
+                        "description": "Private.",
+                        "maxItems": 8
+                    },
+                    "person": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Person"
+                            }
+                        ],
+                        "description": "Private. Only when the person switched it on."
+                    },
+                    "details": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/Details"
+                            }
+                        ],
+                        "description": "Private. Only when the person switched it on. At most 16 KB; the oldest errors are dropped first. Anything not listed is not stored."
+                    },
+                    "trap": {
+                        "type": "string",
+                        "description": "Hidden field. When filled, the answer looks like success and nothing is stored."
+                    }
+                },
+                "required": [
+                    "id",
+                    "kind",
+                    "message",
+                    "page"
+                ]
+            },
+            "ReportKind": {
+                "enum": [
+                    "bug",
+                    "idea",
+                    "question"
+                ],
+                "type": "string",
+                "description": "* `bug` - Błąd\n* `idea` - Pomysł\n* `question` - Pytanie"
+            },
+            "ReportState": {
+                "enum": [
+                    "received",
+                    "publishing"
+                ],
+                "type": "string",
+                "description": "* `received` - received\n* `publishing` - publishing"
+            },
+            "Spot": {
+                "type": "object",
+                "properties": {
+                    "what": {
+                        "type": "string",
+                        "description": "Kind of element and its visible name.",
+                        "maxLength": 200
+                    },
+                    "under": {
+                        "type": "string",
+                        "description": "Nearest heading.",
+                        "maxLength": 200
+                    },
+                    "hook": {
+                        "type": "string",
+                        "description": "The developer's own test or feedback name for the element.",
+                        "maxLength": 100
+                    },
+                    "picture": {
+                        "type": "string",
+                        "nullable": true,
+                        "description": "`part` of the picture showing it."
+                    }
+                }
+            },
+            "Window": {
+                "type": "object",
+                "properties": {
+                    "width": {
+                        "type": "integer",
+                        "minimum": 0
+                    },
+                    "height": {
+                        "type": "integer",
+                        "minimum": 0
+                    }
+                },
+                "required": [
+                    "height",
+                    "width"
+                ]
+            }
+        }
+    }
+}

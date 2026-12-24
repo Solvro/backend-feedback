@@ -1,0 +1,370 @@
+/* The start page, sign-in and error pages. The panel has styles of its own. */
+
+:root {
+  color-scheme: light;
+  --page: #f8fafc;
+  --surface: #fff;
+  --line: #dbe2ea;
+  --field-line: #8593a6;
+  --ink: #0f172a;
+  --soft: #475569;
+  --accent: #1f4cb0;
+  --accent-strong: #1a3a85;
+  --code: #0f172a;
+  --code-ink: #f1f5f9;
+  --error: #b42318;
+  --error-page: #fef2f2;
+  --warning: #854d0e;
+  --warning-page: #fefce8;
+  --success: #166534;
+  --success-page: #f0fdf4;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #080c1c;
+  --surface: #0f172a;
+  --line: #263348;
+  --field-line: #64748b;
+  --ink: #f1f5f9;
+  --soft: #b6c2d2;
+  --accent: #8aa6ff;
+  --accent-strong: #b6c8ff;
+  --code: #1a2438;
+  --error: #fda29b;
+  --error-page: #3b1212;
+  --warning: #fde68a;
+  --warning-page: #35240a;
+  --success: #a7f3d0;
+  --success-page: #0b2f22;
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+h1,
+h2,
+p,
+ul,
+ol,
+pre {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: 1.125rem;
+  line-height: 1.35;
+}
+
+a {
+  color: var(--accent);
+}
+
+a:hover {
+  color: var(--accent-strong);
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- the bar at the top --- */
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem max(1rem, calc((100% - 62rem) / 2));
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.bar img {
+  display: block;
+  width: auto;
+  height: 2rem;
+}
+
+.bar nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+[data-theme="dark"] .for-light,
+:root:not([data-theme="dark"]) .for-dark {
+  display: none !important;
+}
+
+/* --- buttons --- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--field-line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.button.primary {
+  border-color: #1f4cb0;
+  background: #1f4cb0;
+  color: #fff;
+}
+
+.button.primary:hover {
+  border-color: #1a3a85;
+  background: #1a3a85;
+}
+
+.button.icon {
+  width: 2.75rem;
+  padding: 0;
+}
+
+.button svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* --- the start page --- */
+
+.page {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+}
+
+.page > *,
+.pair > * {
+  min-width: 0;
+}
+
+.pair {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--surface);
+}
+
+.card p,
+.card li,
+.card td {
+  max-width: 70ch;
+  color: var(--soft);
+}
+
+.card ol {
+  display: grid;
+  gap: 0.5rem;
+  padding-left: 1.25rem;
+}
+
+code {
+  font: 0.875em/1.6 ui-monospace, monospace;
+}
+
+.code {
+  position: relative;
+  min-width: 0;
+}
+
+.code pre {
+  overflow: auto;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background: var(--code);
+  color: var(--code-ink);
+}
+
+.copy {
+  display: block;
+  margin: 0.5rem 0 0 auto;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+/* --- one column: sign-in, registration, errors --- */
+
+.narrow {
+  display: grid;
+  gap: 1.25rem;
+  width: min(100% - 2rem, 27rem);
+  margin: 0 auto;
+  padding: 3rem 0 4rem;
+}
+
+.narrow p,
+.hint {
+  color: var(--soft);
+}
+
+.or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.or::before,
+.or::after {
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+  content: "";
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  /* Below 16 px a phone zooms in on the field. */
+  font: inherit;
+  font-weight: 400;
+}
+
+.hint,
+.wrong {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.hint ul {
+  padding-left: 1.25rem;
+}
+
+.wrong {
+  color: var(--error);
+}
+
+.notes {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  padding: 0.75rem 1rem;
+  border: 1px solid currentcolor;
+  border-radius: 0.5rem;
+  background: var(--success-page);
+  color: var(--success);
+}
+
+.note.warning {
+  background: var(--warning-page);
+  color: var(--warning);
+}
+
+.note.error {
+  background: var(--error-page);
+  color: var(--error);
+}
+
+.note ul {
+  padding: 0;
+  list-style: none;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+
+.tick input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}

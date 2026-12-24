@@ -1,0 +1,62 @@
+# The whole service on one machine. See DEPLOY.md.
+name: solvro-feedback
+
+x-service: &service
+  image: ${IMAGE:-solvro-feedback}
+  env_file: .env
+  environment:
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_NAME: feedback
+    DB_USER: feedback
+  volumes:
+    - media:/data/media
+  read_only: true
+  tmpfs:
+    # Memory. Nothing but small files of the processes belongs here.
+    - /tmp:size=64m
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  web:
+    <<: *service
+    build: .
+    command: web
+    ports:
+      - "127.0.0.1:${PORT:-8100}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  worker:
+    <<: *service
+    command: work
+    # The website prepares the database first.
+    depends_on:
+      web:
+        condition: service_healthy
+    # Enough to finish the request to GitHub that is in progress.
+    stop_grace_period: 90s
+
+  db:
+    image: postgres:18-alpine
+    # Failed statements stay out of the log: they could contain a report.
+    command: postgres -c log_min_error_statement=panic -c log_error_verbosity=terse
+    environment:
+      POSTGRES_DB: feedback
+      POSTGRES_USER: feedback
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U feedback -d feedback"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  database:
+  media:

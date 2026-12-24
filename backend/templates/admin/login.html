@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Zaloguj się · Solvro Feedback{% endblock %}
+{% block body %}
+<main class="narrow">
+  <h1>Zaloguj się</h1>
+  {% include "admin/_messages.html" %}
+  {% if solvro %}
+  <a href="{% url 'solvro_login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="button primary">Dalej przez Solvro Auth</a>
+  <p class="or">albo</p>
+  {% endif %}
+  <form action="{{ app_path }}" method="post" id="login-form" class="form">
+    {% csrf_token %}
+    <label class="field">
+      Adres e-mail
+      <input type="email" name="username" required autofocus autocomplete="email">
+      {% if form.username.errors %}<span class="wrong">{{ form.username.errors|striptags }}</span>{% endif %}
+    </label>
+    <label class="field">
+      Hasło
+      <input type="password" name="password" required autocomplete="current-password">
+      {% if form.password.errors %}<span class="wrong">{{ form.password.errors|striptags }}</span>{% endif %}
+    </label>
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button type="submit" class="button">Zaloguj się hasłem</button>
+  </form>
+  <p>Nie masz konta? <a href="{% url 'admin_register' %}">Załóż konto</a></p>
+</main>
+{% endblock %}

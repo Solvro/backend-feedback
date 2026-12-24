@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Nie ma takiego zgłoszenia · Solvro Feedback{% endblock %}
+{% block body %}
+<main class="narrow">
+  {% if newer %}
+  <h1>Jest nowsza wersja</h1>
+  <p>Osoba poprawiła to zgłoszenie. Zastąpiło je <strong>{{ newer.number }}</strong>.</p>
+  <div class="actions"><a href="{% url 'admin:reports_report_change' newer.pk %}" class="button">Otwórz {{ newer.number }}</a></div>
+  {% else %}
+  <h1>Nie ma takiego zgłoszenia</h1>
+  <p>Mogła je zastąpić nowsza wersja albo zostało usunięte. Możliwe też, że nie masz do niego dostępu.</p>
+  <div class="actions"><a href="{% url 'admin:reports_report_changelist' %}" class="button">Przejdź do listy zgłoszeń</a></div>
+  {% endif %}
+</main>
+{% endblock %}
