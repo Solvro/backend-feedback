@@ -1,0 +1,67 @@
+name: Widget
+
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: ["main"]
+    paths: &paths
+      - "packages/**"
+      - "examples/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.base.json"
+      - ".prettier*"
+      - ".github/workflows/widget.yml"
+  pull_request:
+    paths: *paths
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Format
+        run: pnpm format:check
+      - name: Types and samples of the guide
+        run: pnpm typecheck
+      - name: Tests
+        run: pnpm test
+      - name: Build and size
+        run: pnpm build
+      - name: Packed file
+        run: pnpm test:package
+      - name: Empty Next.js application
+        run: pnpm --filter @solvro/feedback test:next
+
+  browsers:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter playground exec playwright install --with-deps ${{ matrix.browser }}
+      - run: pnpm build
+      - run: pnpm test:browser --project="${{ matrix.browser }}*"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-results-${{ matrix.browser }}
+          path: examples/playground/test-results
+          retention-days: 7

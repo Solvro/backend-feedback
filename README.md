@@ -1,56 +1,62 @@
-# backend-solvro-feedback
+# Solvro Feedback
 
-Backend do obsługi zgłoszeń feedbacku i bug reportów, z panelem moderacji oraz integracją z GitHub Issues.
+Usługa, która zbiera zgłoszenia (błędy, pomysły, pytania) z aplikacji Solvro. Zgłoszenia są prywatne. Moderator sprawdza każde z nich w panelu i dopiero wtedy powstaje issue albo komentarz na GitHubie, bez danych osoby zgłaszającej.
 
-## 🚀 Instalacja
+- `backend/` - usługa w Django: API, panel, kolejka wiadomości do GitHuba i Discorda
+- `packages/feedback/` - widżet `@solvro/feedback`: przycisk i formularz dla aplikacji (React, Next.js albo jeden skrypt). Opis: [`README.md`](packages/feedback/README.md), podłączanie: [`INTEGRATION.md`](packages/feedback/INTEGRATION.md) (po angielsku)
+- `examples/` - strona do wypróbowania widżetu, także bez usługi, i mała aplikacja Next.js
+- `openapi.json` - opis API, z którego korzysta widżet
+- [`backend/DEPLOY.md`](backend/DEPLOY.md) - wdrożenie, kopie zapasowe i czas przechowywania danych (po angielsku)
 
-1. **Sklonuj repozytorium**
+## 🚀 Uruchomienie lokalne
 
-   ```bash
-   git clone https://github.com/Solvro/backend-solvro-feedback
-   cd backend-solvro-feedback
-   ```
+Potrzebny jest Python 3.13. Wszystkie polecenia uruchamiaj w katalogu `backend/`.
 
-2. **Utwórz i aktywuj środowisko wirtualne**
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -r requirements.txt -r requirements-dev.txt
+cp .env.example .env
+python manage.py migrate
+python manage.py seed_demo       # konto admin@solvro.pl / admin i przykładowa aplikacja
+python manage.py runserver 8100
+```
 
-   ```bash
-   python -m venv .venv
-   source .venv/bin/activate        # Linux / macOS
-   .venv\Scripts\activate           # Windows
-   ```
+Wiadomości do GitHuba i Discorda wysyła osobny proces, który usuwa też stare dane. Uruchom go w drugim terminalu:
 
-3. **Zainstaluj zależności**
+```bash
+python manage.py work
+```
 
-   ```bash
-   pip install -r requirements.txt
-   pip install -r requirements-dev.txt
-   ```
+Bez dostępu do GitHuba w `.env` (`GITHUB_TOKEN` albo aplikacja GitHub) nic nie trafi na GitHuba, a reszta działa normalnie.
 
-4. **Skopiuj plik środowiskowy**
+Widżet wypróbujesz bez usługi. Potrzebny jest Node.js 22.18 lub nowszy i pnpm 11, a polecenia uruchamiaj w głównym katalogu:
 
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+pnpm install
+pnpm dev
+```
 
-   > Jeśli projekt nie zawiera jeszcze pliku `.env.example`, utwórz `.env` ręcznie.
+## ✅ Sprawdzanie zmian
 
-5. **Wykonaj migracje bazy danych**
+Usługa (w katalogu `backend/`):
 
-   ```bash
-   python manage.py migrate
-   ```
+```bash
+ruff check . && ruff format --check .
+python manage.py test
+python manage.py spectacular --file ../openapi.json --format openapi-json
+```
 
-6. **(Opcjonalnie) Stwórz konto administratora**
+Widżet (w głównym katalogu):
 
-   ```bash
-   python manage.py createsuperuser
-   ```
+```bash
+pnpm format:check && pnpm typecheck
+pnpm test
+pnpm test:browser   # wszystkie przeglądarki; raz: pnpm --filter playground exec playwright install
+pnpm test:service   # widżet razem z usługą
+```
 
-7. **Uruchom serwer deweloperski**
-
-   ```bash
-   python manage.py runserver
-   ```
+Zmiana w `openapi.json` to zmiana kontraktu z widżetem, więc najpierw ją uzgodnij. Testy wyścigów między procesami działają tylko na PostgreSQL (ustaw `DB_*` w `.env`); CI uruchamia je zawsze.
 
 ---
 
