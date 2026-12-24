@@ -224,7 +224,7 @@ class ReportAdmin(ModelAdmin):
             try:
                 done = review.decide(report, request.POST, request.user)
             except review.Problem as problem:
-                self.message_user(request, str(problem), messages.ERROR)
+                self.message_user(request, problem.message, messages.ERROR)
                 report = self._report(request, object_id)
                 unused, status = request.POST, 422
             else:
@@ -256,7 +256,7 @@ class ReportAdmin(ModelAdmin):
         try:
             shown = review.preview(report, review.read_draft(report, request.POST))
         except review.Problem as problem:
-            return JsonResponse({"problem": str(problem)}, status=422)
+            return JsonResponse({"problem": problem.message}, status=422)
         return JsonResponse(
             {
                 "title": shown.title,

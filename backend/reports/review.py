@@ -25,7 +25,11 @@ MAX_TITLE = Report._meta.get_field("public_title").max_length
 
 
 class Problem(Exception):
-    """Written for the moderator, who can correct it."""
+    """The message is written for the moderator, who can correct it."""
+
+    def __init__(self, message):
+        super().__init__(message)
+        self.message = message
 
 
 @dataclass(frozen=True)
